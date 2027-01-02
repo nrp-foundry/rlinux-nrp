@@ -19,6 +19,7 @@ ferrux-net = { path = "../ferrux-net" }
 ferrux-futex = { path = "../ferrux-futex" }
 ferrux-epoll = { path = "../ferrux-epoll" }
 ferrux-proc = { path = "../ferrux-proc" }
+ferrux-blk = { path = "../ferrux-blk" }
 
 [lints]
 workspace = true

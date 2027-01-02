@@ -448,6 +448,56 @@ impl<
         })
     }
 
+    /// Creates a `blk-mq` request queue with limits clamped to valid non-zero values.
+    ///
+    /// Intended for infallible initialization with statically valid queue geometry
+    /// (`SW_QUEUES > 0`, `HW_QUEUES > 0`, `QUEUE_DEPTH > 0`, `COMPLETION_CAP > 0`).
+    #[must_use]
+    pub const fn new_clamped(limits: QueueLimits) -> Self {
+        let cap = if limits.capacity_sectors == 0 {
+            1
+        } else {
+            limits.capacity_sectors
+        };
+        let lbs = if limits.logical_block_size < SECTOR_SIZE_BYTES as u32
+            || !limits.logical_block_size.is_power_of_two()
+        {
+            SECTOR_SIZE_BYTES as u32
+        } else {
+            limits.logical_block_size
+        };
+        let max_req = if limits.max_sectors_per_req == 0 {
+            1
+        } else {
+            limits.max_sectors_per_req
+        };
+        Self {
+            limits: QueueLimits {
+                capacity_sectors: cap,
+                logical_block_size: lbs,
+                max_sectors_per_req: max_req,
+            },
+            sw_queues: [const { SwQueue::new() }; SW_QUEUES],
+            hw_queues: [const { HwQueue::new() }; HW_QUEUES],
+            completions: [const { None }; COMPLETION_CAP],
+            comp_head: 0,
+            comp_tail: 0,
+            comp_len: 0,
+            next_seq: 1,
+            frozen: false,
+            stats: QueueStats {
+                submitted: 0,
+                dispatched: 0,
+                completed: 0,
+                errors: 0,
+                flushes: 0,
+                discards: 0,
+                bytes_read: 0,
+                bytes_written: 0,
+            },
+        }
+    }
+
     /// Returns the immutable [`QueueLimits`] configured for this queue.
     #[must_use]
     pub const fn limits(&self) -> QueueLimits {
