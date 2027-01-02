@@ -1,7 +1,5 @@
 use ferrux_types::{Errno, LogicalTick};
-use ferrux_workqueue::{
-    KthreadState, WorkState, WorkerState, WorkqueueFlags, WorkqueueSystem,
-};
+use ferrux_workqueue::{KthreadState, WorkState, WorkerState, WorkqueueFlags, WorkqueueSystem};
 
 #[test]
 fn ordered_workqueue_enforces_single_active_fifo() -> Result<(), Errno> {
@@ -65,13 +63,19 @@ fn highpri_preempts_normal_and_freezable_pauses() -> Result<(), Errno> {
     assert_eq!(sys.freeze_freezable(), 1);
     assert!(sys.is_frozen());
     assert!(sys.dispatch_next(None, LogicalTick(0))?.is_none());
-    assert_eq!(sys.flush_workqueue(normal, LogicalTick(0)), Err(Errno::Ebusy));
+    assert_eq!(
+        sys.flush_workqueue(normal, LogicalTick(0)),
+        Err(Errno::Ebusy)
+    );
 
     // Thaw resumes normal dispatch.
     assert_eq!(sys.thaw_freezable(), 1);
     assert!(!sys.is_frozen());
     assert_eq!(sys.flush_workqueue(normal, LogicalTick(0))?, 1);
-    assert_eq!(sys.work_item(jn).map(|i| i.state), Some(WorkState::Completed));
+    assert_eq!(
+        sys.work_item(jn).map(|i| i.state),
+        Some(WorkState::Completed)
+    );
     sys.verify_invariants()?;
     Ok(())
 }
@@ -88,10 +92,18 @@ fn delayed_work_cancel_and_drain_lifecycle() -> Result<(), Errno> {
 
     // Not due at tick 50.
     assert_eq!(sys.advance_timers(LogicalTick(50)), 1); // promotes d_cancel (due 30)
-    assert_eq!(sys.work_item(d1).map(|i| i.state), Some(WorkState::Delayed { due_tick: LogicalTick(60) }));
+    assert_eq!(
+        sys.work_item(d1).map(|i| i.state),
+        Some(WorkState::Delayed {
+            due_tick: LogicalTick(60)
+        })
+    );
     assert!(sys.cancel_work(d_cancel)?);
     assert!(!sys.cancel_work(d_cancel)?);
-    assert_eq!(sys.work_item(d_cancel).map(|i| i.state), Some(WorkState::Canceled));
+    assert_eq!(
+        sys.work_item(d_cancel).map(|i| i.state),
+        Some(WorkState::Canceled)
+    );
 
     // Cannot cancel a running item.
     let d_run = sys.queue_work(wq, 4, 99)?;
@@ -99,12 +111,21 @@ fn delayed_work_cancel_and_drain_lifecycle() -> Result<(), Errno> {
         .dispatch_next(Some(wq), LogicalTick(50))?
         .ok_or(Errno::Eagain)?;
     assert_eq!(sys.cancel_work(d_run), Err(Errno::Ebusy));
-    assert_eq!(sys.worker(wid).map(|w| w.state), Some(WorkerState::Running { work: d_run }));
+    assert_eq!(
+        sys.worker(wid).map(|w| w.state),
+        Some(WorkerState::Running { work: d_run })
+    );
 
     // Drain finishes running d_run and delayed d1/d2, then rejects new work.
     assert_eq!(sys.drain_workqueue(wq, LogicalTick(50))?, 3);
-    assert_eq!(sys.work_item(d1).map(|i| i.state), Some(WorkState::Completed));
-    assert_eq!(sys.work_item(d2).map(|i| i.state), Some(WorkState::Completed));
+    assert_eq!(
+        sys.work_item(d1).map(|i| i.state),
+        Some(WorkState::Completed)
+    );
+    assert_eq!(
+        sys.work_item(d2).map(|i| i.state),
+        Some(WorkState::Completed)
+    );
     assert_eq!(sys.queue_work(wq, 4, 100), Err(Errno::Ebusy));
     assert_eq!(sys.workqueue(wq).map(|q| q.canceled_count), Some(1));
     assert_eq!(sys.workqueue(wq).map(|q| q.completed_count), Some(3));
@@ -122,9 +143,15 @@ fn kthread_and_worker_lifecycle_and_hash_determinism() -> Result<(), Errno> {
         let _ = sys.flush_workqueue(wq, LogicalTick(5))?;
         sys.park_worker(w)?;
         let kt_id = sys.worker(w).ok_or(Errno::Esrch)?.kthread;
-        assert_eq!(sys.kthread(kt_id).map(|k| k.state), Some(KthreadState::Parked));
+        assert_eq!(
+            sys.kthread(kt_id).map(|k| k.state),
+            Some(KthreadState::Parked)
+        );
         sys.stop_worker(w)?;
-        assert_eq!(sys.kthread(kt_id).map(|k| k.state), Some(KthreadState::Exited { code: 0 }));
+        assert_eq!(
+            sys.kthread(kt_id).map(|k| k.state),
+            Some(KthreadState::Exited { code: 0 })
+        );
         sys.verify_invariants()?;
         Ok(sys.hash_state())
     };

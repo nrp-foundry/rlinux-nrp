@@ -160,7 +160,10 @@ impl OverlayFs {
         for (idx, &b) in path.iter().enumerate() {
             if b == b'/' && idx > 0 {
                 let prefix = path.get(..idx).unwrap_or(b"/");
-                if matches!(layer.get(prefix).map(|e| &e.kind), Some(EntryKind::Whiteout)) {
+                if matches!(
+                    layer.get(prefix).map(|e| &e.kind),
+                    Some(EntryKind::Whiteout)
+                ) {
                     return true;
                 }
             }
@@ -206,9 +209,7 @@ impl OverlayFs {
             if let Some(entry) = lower.get(path) {
                 return !matches!(entry.kind, EntryKind::Whiteout);
             }
-            if Self::has_whiteout_ancestor(lower, path)
-                || Self::has_opaque_ancestor(lower, path)
-            {
+            if Self::has_whiteout_ancestor(lower, path) || Self::has_opaque_ancestor(lower, path) {
                 return false;
             }
         }
@@ -285,17 +286,13 @@ impl OverlayFs {
 
         // Stage into `work` first (mirrors Linux `ovl_copy_up_workdir`).
         self.work.clear();
-        let _ = self
-            .work
-            .upsert(path, entry_clone.mode, entry_clone.kind)?;
+        let _ = self.work.upsert(path, entry_clone.mode, entry_clone.kind)?;
         self.stats.work_stages = self.stats.work_stages.saturating_add(1);
 
         // Ensure parent dirs exist in upper, then atomically commit staged entry.
         self.ensure_upper_parents(path)?;
         if let Some(staged) = self.work.remove(path) {
-            let _ = self
-                .upper
-                .upsert(path, staged.mode, staged.kind)?;
+            let _ = self.upper.upsert(path, staged.mode, staged.kind)?;
             self.stats.copy_ups = self.stats.copy_ups.saturating_add(1);
         }
         self.work.clear();
@@ -561,7 +558,9 @@ impl OverlayFs {
         for i in 1..collected_len {
             let mut j = i;
             while j > 0 {
-                let prev = collected.get(j.saturating_sub(1)).map(ReaddirEntry::name_bytes);
+                let prev = collected
+                    .get(j.saturating_sub(1))
+                    .map(ReaddirEntry::name_bytes);
                 let cur = collected.get(j).map(ReaddirEntry::name_bytes);
                 if let (Some(p), Some(c)) = (prev, cur)
                     && p > c

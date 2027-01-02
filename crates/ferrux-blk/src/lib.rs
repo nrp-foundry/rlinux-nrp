@@ -323,7 +323,8 @@ impl<const CAP: usize> SwQueue<CAP> {
         }
         let slot = self.slots.get_mut(self.tail).ok_or(Errno::Eagain)?;
         *slot = Some(req);
-        self.tail = (self.tail.saturating_add(1)) % CAP;
+        let next = self.tail.saturating_add(1);
+        self.tail = if next >= CAP { 0 } else { next };
         self.len = self.len.saturating_add(1);
         Ok(())
     }
@@ -340,7 +341,8 @@ impl<const CAP: usize> SwQueue<CAP> {
             return None;
         }
         let req = self.slots.get_mut(self.head)?.take();
-        self.head = (self.head.saturating_add(1)) % CAP;
+        let next = self.head.saturating_add(1);
+        self.head = if next >= CAP { 0 } else { next };
         self.len = self.len.saturating_sub(1);
         req
     }
@@ -505,7 +507,7 @@ impl<
         self.limits.validate_bio(&bio)?;
 
         let sw_idx = bio.cpu;
-        let hw_idx = sw_idx % HW_QUEUES;
+        let hw_idx = sw_idx.checked_rem(HW_QUEUES).ok_or(Errno::Einval)?;
         let seq = self.next_seq;
         let next = self.next_seq.checked_add(1).ok_or(Errno::Eoverflow)?;
 
@@ -547,7 +549,7 @@ impl<
 
         let mut best: Option<(usize, u64)> = None;
         for (sw_idx, swq) in self.sw_queues.iter().enumerate() {
-            if sw_idx % HW_QUEUES != hw_queue {
+            if sw_idx.checked_rem(HW_QUEUES) != Some(hw_queue) {
                 continue;
             }
             let Some(head) = swq.peek() else {
@@ -572,11 +574,7 @@ impl<
             return Ok(None);
         };
 
-        let hw_in_flight = self
-            .hw_queues
-            .get(hw_queue)
-            .ok_or(Errno::Einval)?
-            .in_flight;
+        let hw_in_flight = self.hw_queues.get(hw_queue).ok_or(Errno::Einval)?.in_flight;
         if hw_in_flight >= QUEUE_DEPTH {
             return Err(Errno::Eagain);
         }
@@ -641,7 +639,8 @@ impl<
         };
         if let Some(slot) = self.completions.get_mut(self.comp_tail) {
             *slot = Some(comp);
-            self.comp_tail = (self.comp_tail.saturating_add(1)) % COMPLETION_CAP;
+            let next = self.comp_tail.saturating_add(1);
+            self.comp_tail = if next >= COMPLETION_CAP { 0 } else { next };
             self.comp_len = self.comp_len.saturating_add(1);
         }
         Ok(comp)
@@ -653,7 +652,8 @@ impl<
             return None;
         }
         let comp = self.completions.get_mut(self.comp_head)?.take();
-        self.comp_head = (self.comp_head.saturating_add(1)) % COMPLETION_CAP;
+        let next = self.comp_head.saturating_add(1);
+        self.comp_head = if next >= COMPLETION_CAP { 0 } else { next };
         self.comp_len = self.comp_len.saturating_sub(1);
         comp
     }
@@ -708,7 +708,8 @@ impl<
                 if let Some(Some(req)) = swq.slots.get(cursor) {
                     req.hash_into(&mut h);
                 }
-                cursor = (cursor.saturating_add(1)) % SW_CAP;
+                let next = cursor.saturating_add(1);
+                cursor = if next >= SW_CAP { 0 } else { next };
             }
         }
 
@@ -731,7 +732,8 @@ impl<
             if let Some(Some(comp)) = self.completions.get(cursor) {
                 comp.hash_into(&mut h);
             }
-            cursor = (cursor.saturating_add(1)) % COMPLETION_CAP;
+            let next = cursor.saturating_add(1);
+            cursor = if next >= COMPLETION_CAP { 0 } else { next };
         }
         h.finish()
     }

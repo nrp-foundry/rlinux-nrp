@@ -239,10 +239,7 @@ impl BtrfsNodePool {
                             break;
                         }
                     }
-                    current = children
-                        .get(child_idx)
-                        .and_then(|c| *c)
-                        .ok_or(Errno::Eio)?;
+                    current = children.get(child_idx).and_then(|c| *c).ok_or(Errno::Eio)?;
                 }
             }
         }
@@ -374,7 +371,13 @@ impl BtrfsNodePool {
                             *dst = *src;
                         }
                     }
-                    let new_id = self.alloc(generation, BtrfsNodeKind::Leaf { items: next, count: len })?;
+                    let new_id = self.alloc(
+                        generation,
+                        BtrfsNodeKind::Leaf {
+                            items: next,
+                            count: len,
+                        },
+                    )?;
                     return Ok(InsertOutcome::Updated(new_id));
                 }
 
@@ -430,10 +433,7 @@ impl BtrfsNodePool {
                         break;
                     }
                 }
-                let target_child = children
-                    .get(child_idx)
-                    .and_then(|c| *c)
-                    .ok_or(Errno::Eio)?;
+                let target_child = children.get(child_idx).and_then(|c| *c).ok_or(Errno::Eio)?;
 
                 match self.insert_recursive(target_child, item, generation)? {
                     InsertOutcome::Updated(new_child) => {
@@ -461,8 +461,7 @@ impl BtrfsNodePool {
                             if let (Some(d), Some(s)) = (tmp_keys.get_mut(i), keys.get(i)) {
                                 *d = *s;
                             }
-                            if let (Some(d), Some(s)) = (tmp_children.get_mut(i), children.get(i))
-                            {
+                            if let (Some(d), Some(s)) = (tmp_children.get_mut(i), children.get(i)) {
                                 *d = *s;
                             }
                         }
@@ -518,10 +517,7 @@ impl BtrfsNodePool {
                         }
 
                         let mid = new_key_count / 2;
-                        let up_key = tmp_keys
-                            .get(mid)
-                            .and_then(|k| *k)
-                            .ok_or(Errno::Eio)?;
+                        let up_key = tmp_keys.get(mid).and_then(|k| *k).ok_or(Errno::Eio)?;
                         let mut left_keys = [None; BTREE_ORDER];
                         let mut left_children = [None; BTREE_ORDER + 1];
                         let mut right_keys = [None; BTREE_ORDER];

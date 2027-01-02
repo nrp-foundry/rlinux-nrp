@@ -80,6 +80,16 @@ members = [
     "crates/ferrux-sysv-ipc",
     "crates/ferrux-fs-extras",
     "crates/ferrux-diag",
+    "crates/ferrux-rcu",
+    "crates/ferrux-blk",
+    "crates/ferrux-lsm",
+    "crates/ferrux-overlayfs",
+    "crates/ferrux-trace",
+    "crates/ferrux-debugfs",
+    "crates/ferrux-btrfs",
+    "crates/ferrux-fat",
+    "crates/ferrux-workqueue",
+    "crates/ferrux-ext4",
 ]
 
 [workspace.package]

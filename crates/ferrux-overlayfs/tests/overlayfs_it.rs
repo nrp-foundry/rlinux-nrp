@@ -140,10 +140,19 @@ fn opaque_dir_blocks_lower_merging_and_readdir_deduplicates_sorted() -> Result<(
     let mut entries = empty_readdir_buf();
     let count = ovl.readdir(b"/etc", &mut entries)?;
     assert_eq!(count, 3);
-    assert_eq!(entries.first().map(ReaddirEntry::name_bytes), Some(b"a.conf".as_slice()));
-    assert_eq!(entries.get(1).map(ReaddirEntry::name_bytes), Some(b"b.conf".as_slice()));
+    assert_eq!(
+        entries.first().map(ReaddirEntry::name_bytes),
+        Some(b"a.conf".as_slice())
+    );
+    assert_eq!(
+        entries.get(1).map(ReaddirEntry::name_bytes),
+        Some(b"b.conf".as_slice())
+    );
     assert_eq!(entries.get(1).map(|e| e.origin), Some(LayerOrigin::Upper));
-    assert_eq!(entries.get(2).map(ReaddirEntry::name_bytes), Some(b"c.conf".as_slice()));
+    assert_eq!(
+        entries.get(2).map(ReaddirEntry::name_bytes),
+        Some(b"c.conf".as_slice())
+    );
 
     // Marking /opt opaque in upper hides lower /opt/hidden.
     ovl.set_opaque(b"/opt", true)?;

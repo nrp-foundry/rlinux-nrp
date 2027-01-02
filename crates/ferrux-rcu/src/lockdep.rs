@@ -107,7 +107,11 @@ impl LockdepGraph {
         let Some(new_idx) = class.as_index() else {
             return Err(LockdepError::InvalidClass);
         };
-        let curr_depth = self.depth.get(cpu).copied().ok_or(LockdepError::InvalidCpu)?;
+        let curr_depth = self
+            .depth
+            .get(cpu)
+            .copied()
+            .ok_or(LockdepError::InvalidCpu)?;
         if curr_depth >= MAX_LOCK_DEPTH {
             return Err(LockdepError::DepthExceeded);
         }
@@ -157,7 +161,11 @@ impl LockdepGraph {
         if class.as_index().is_none() {
             return Err(LockdepError::InvalidClass);
         }
-        let curr_depth = self.depth.get(cpu).copied().ok_or(LockdepError::InvalidCpu)?;
+        let curr_depth = self
+            .depth
+            .get(cpu)
+            .copied()
+            .ok_or(LockdepError::InvalidCpu)?;
         let Some(top_idx) = curr_depth.checked_sub(1) else {
             return Err(LockdepError::EmptyStack);
         };

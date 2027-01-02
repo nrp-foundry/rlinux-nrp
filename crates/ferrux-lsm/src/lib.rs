@@ -293,24 +293,16 @@ pub struct LsmPolicy<
     next_audit_seq: u64,
 }
 
-impl<
-    const MAX_RULES: usize,
-    const MAX_TRANS: usize,
-    const AVC_CAP: usize,
-    const AUDIT_CAP: usize,
-> Default for LsmPolicy<MAX_RULES, MAX_TRANS, AVC_CAP, AUDIT_CAP>
+impl<const MAX_RULES: usize, const MAX_TRANS: usize, const AVC_CAP: usize, const AUDIT_CAP: usize>
+    Default for LsmPolicy<MAX_RULES, MAX_TRANS, AVC_CAP, AUDIT_CAP>
 {
     fn default() -> Self {
         Self::new(EnforcementMode::Enforcing)
     }
 }
 
-impl<
-    const MAX_RULES: usize,
-    const MAX_TRANS: usize,
-    const AVC_CAP: usize,
-    const AUDIT_CAP: usize,
-> LsmPolicy<MAX_RULES, MAX_TRANS, AVC_CAP, AUDIT_CAP>
+impl<const MAX_RULES: usize, const MAX_TRANS: usize, const AVC_CAP: usize, const AUDIT_CAP: usize>
+    LsmPolicy<MAX_RULES, MAX_TRANS, AVC_CAP, AUDIT_CAP>
 {
     /// Creates an empty MAC policy defaulting to fail-closed deny-all.
     #[must_use]
@@ -590,7 +582,8 @@ impl<
         match self.mode {
             EnforcementMode::Enforcing => Err(Errno::Eacces),
             EnforcementMode::Permissive => {
-                self.avc_stats.permissive_allows = self.avc_stats.permissive_allows.saturating_add(1);
+                self.avc_stats.permissive_allows =
+                    self.avc_stats.permissive_allows.saturating_add(1);
                 Ok(())
             }
         }

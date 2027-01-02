@@ -1,9 +1,8 @@
 #![forbid(unsafe_code)]
 
 use ferrux_trace::{
-    EVENT_IRQ_ENTRY, EVENT_SCHED_SWITCH, EVENT_SYSCALL_ENTER, MAX_TRACE_EVENTS,
-    MAX_TRACE_PAYLOAD, RING_BUFFER_CAPACITY, RingBufferMode, TRACE_HEADER_SIZE, TraceEvent,
-    TraceRingBuffer,
+    EVENT_IRQ_ENTRY, EVENT_SCHED_SWITCH, EVENT_SYSCALL_ENTER, MAX_TRACE_EVENTS, MAX_TRACE_PAYLOAD,
+    RING_BUFFER_CAPACITY, RingBufferMode, TRACE_HEADER_SIZE, TraceEvent, TraceRingBuffer,
 };
 use ferrux_types::{DeterministicHasher, Errno, Pid};
 
@@ -101,10 +100,13 @@ fn trace_event_encode_decode_roundtrip_and_bounds() -> Result<(), Errno> {
     let mut buf = [0u8; TRACE_HEADER_SIZE + MAX_TRACE_PAYLOAD];
     let n = ev.encode(&mut buf)?;
     assert_eq!(n, TRACE_HEADER_SIZE + 4);
-    let decoded = TraceEvent::decode(&buf[..n])?;
+    let decoded = TraceEvent::decode(buf.get(..n).ok_or(Errno::Einval)?)?;
     assert_eq!(decoded, ev);
     assert_eq!(decoded.payload_slice(), b"read");
-    assert_eq!(TraceEvent::decode(&buf[..TRACE_HEADER_SIZE - 1]), Err(Errno::Einval));
+    assert_eq!(
+        TraceEvent::decode(buf.get(..TRACE_HEADER_SIZE - 1).ok_or(Errno::Einval)?),
+        Err(Errno::Einval)
+    );
     Ok(())
 }
 

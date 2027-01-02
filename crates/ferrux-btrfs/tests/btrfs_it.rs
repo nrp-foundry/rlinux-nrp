@@ -3,7 +3,12 @@
 use ferrux_btrfs::{BTREE_ORDER, BtrfsFs, BtrfsKey};
 use ferrux_types::{DeterministicHasher, Errno};
 
-fn read_all(fs: &BtrfsFs, sv: ferrux_btrfs::SubvolId, oid: u64, off: u64) -> Result<Vec<u8>, Errno> {
+fn read_all(
+    fs: &BtrfsFs,
+    sv: ferrux_btrfs::SubvolId,
+    oid: u64,
+    off: u64,
+) -> Result<Vec<u8>, Errno> {
     let mut buf = [0u8; 256];
     let n = fs.read_extent(sv, oid, off, &mut buf)?;
     Ok(buf.get(..n).unwrap_or(&[]).to_vec())
