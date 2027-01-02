@@ -229,6 +229,7 @@ name = "ferrux-kernel"
 version = "0.1.0"
 dependencies = [
  "ferrux-abi",
+ "ferrux-blk",
  "ferrux-elf",
  "ferrux-epoll",
  "ferrux-futex",
