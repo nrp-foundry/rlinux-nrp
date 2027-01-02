@@ -12,6 +12,13 @@
 //! - [`MockX86Hal`], a fixed-capacity deterministic backend implementing [`PageTableContract`]
 //!   with [`MockX86Hal::verify_invariants`] and [`MockX86Hal::hash_state`].
 
+pub mod setup;
+
+pub use setup::{
+    BOOT_HEADER_MAGIC, BootParams, E820Entry, E820Table, E820Type, LOW_MEM_RESERVE_END,
+    MAX_CMDLINE_BYTES, MAX_E820_ENTRIES, MIN_BOOT_PROTOCOL, SetupArchPlan, setup_arch,
+};
+
 use ferrux_abi::ProtFlags;
 use ferrux_hal_tcb::{IoMemRegion, IoPortRange, PageTableContract, PhysAddr, RingBSubstrateGrant};
 use ferrux_types::{DeterministicHasher, Errno, PAGE_MASK, PAGE_SIZE, Pid, VirtAddr};
