@@ -17,7 +17,7 @@
   - **Root `src/`:** 162 files (158 `.rs` files; 137 excluding `_tests.rs`, `_kunit_data.rs`, and `_tables.rs`)
   - **`crates/` directories:** 56 crates total (0 `ferrux-procnet*` crates)
   - **Root `Cargo.toml` workspace members:** 57 (`.` + 56 crates — 100% registered)
-  - **Wired into `ferrux-kernel/Cargo.toml` (13 crates):** `ferrux-types`, `ferrux-abi`, `ferrux-mm`, `ferrux-sched`, `ferrux-vfs`, `ferrux-signal`, `ferrux-ipc`, `ferrux-elf`, `ferrux-timer`, `ferrux-net`, `ferrux-futex`, `ferrux-epoll`, `ferrux-proc`
+  - **Wired into `ferrux-kernel/Cargo.toml` (14 crates):** `ferrux-types`, `ferrux-abi`, `ferrux-mm`, `ferrux-sched`, `ferrux-vfs`, `ferrux-signal`, `ferrux-ipc`, `ferrux-elf`, `ferrux-timer`, `ferrux-net`, `ferrux-futex`, `ferrux-epoll`, `ferrux-proc`, `ferrux-blk`
   - **Present in `crates/` but NOT in root `Cargo.toml`:** 0
   - **Binary crate with no `src/lib.rs`:** `ferrux-sim`
 - **Workspace Verification (PR #250):**
@@ -199,7 +199,7 @@ The following pre-#238 exported `.patch` artifacts were not present on disk in t
 
 | Upstream `torvalds/linux` File | Ferrux Path / Crate | Status | Notes & Remaining Gaps |
 | :--- | :--- | :--- | :--- |
-| `block/blk-core.c`, `block/blk-mq.c` | `crates/ferrux-blk` (workspace, unwired) | Partial | PR #241/PR #250: moved from **Not Started** to **Partial**. `RequestQueue` per-CPU staging, tag depth, flush/barrier ordering, completion FIFO. `ferrux-kernel`/driver wiring pending. |
+| `block/blk-core.c`, `block/blk-mq.c` | `crates/ferrux-blk` (wired), `crates/ferrux-kernel/src/blk.rs` | Partial | PR #241/PR #250 + `feat/kernel-blk-mq-wiring`: `RequestQueue` wired into `DeterministicKernel` via `KernelBlockSubsystem` (invariants + `state_digest`). `ferrux-drivers-virtio`/`ferrux-block::nvme`/VFS syscall routing pending. |
 | `drivers/virtio/virtio.c`, `virtio_blk.c`, `virtio_net.c` | `crates/ferrux-drivers-virtio` (unwired) | Partial | Consolidated by PR #238; MMIO/DMA/`ferrux-kernel` wiring pending. |
 | `drivers/tty/tty_io.c`, `n_tty.c`, `pty.c` | `crates/ferrux-tty`, `crates/ferrux-uart` (unwired) | Partial | PR #208/#238: `CharDevice`/`ConsoleDevice`/`TtyDevice` traits, `PtyMaster`/`PtySlave`, `Uart16550`. Kernel/ioctl wiring pending. |
 | `drivers/nvme/host/core.c` | `crates/ferrux-block::nvme` (unwired) | Partial | Consolidated by PR #238; `ferrux-blk`/PCI/DMA wiring pending. |
@@ -217,6 +217,6 @@ The following pre-#238 exported `.patch` artifacts were not present on disk in t
 
 ## Complete `crates/` Inventory at `7882f412` (56 Crates — 100% Registered)
 
-**Core & Wired in `ferrux-kernel` (13):** `ferrux-abi`, `ferrux-elf`, `ferrux-epoll`, `ferrux-futex`, `ferrux-ipc`, `ferrux-mm`, `ferrux-net`, `ferrux-proc`, `ferrux-sched`, `ferrux-signal`, `ferrux-timer`, `ferrux-types`, `ferrux-vfs`
+**Core & Wired in `ferrux-kernel` (14):** `ferrux-abi`, `ferrux-blk`, `ferrux-elf`, `ferrux-epoll`, `ferrux-futex`, `ferrux-ipc`, `ferrux-mm`, `ferrux-net`, `ferrux-proc`, `ferrux-sched`, `ferrux-signal`, `ferrux-timer`, `ferrux-types`, `ferrux-vfs`
 
-**Workspace Crates — Not Wired into `ferrux-kernel` (43):** `ferrux-acpi`, `ferrux-blk`, `ferrux-block`, `ferrux-bpf`, `ferrux-btrfs`, `ferrux-bus`, `ferrux-csprng`, `ferrux-debugfs`, `ferrux-diag`, `ferrux-dma`, `ferrux-drivers-virtio`, `ferrux-ds`, `ferrux-eventfd`, `ferrux-ext2`, `ferrux-ext4`, `ferrux-fat`, `ferrux-firmware`, `ferrux-fs-extras`, `ferrux-hal-aarch64`, `ferrux-hal-rv64gc`, `ferrux-hal-tcb`, `ferrux-hal-x86-64`, `ferrux-io-uring`, `ferrux-isolation`, `ferrux-kernel` (orchestrator), `ferrux-lsm`, `ferrux-media-input`, `ferrux-mount`, `ferrux-netlink`, `ferrux-overlayfs`, `ferrux-pci`, `ferrux-pseudofs`, `ferrux-rcu`, `ferrux-security`, `ferrux-sim` (binary), `ferrux-soc`, `ferrux-sysv-ipc`, `ferrux-tcpip`, `ferrux-trace`, `ferrux-traits`, `ferrux-tty`, `ferrux-uart`, `ferrux-workqueue`
+**Workspace Crates — Not Wired into `ferrux-kernel` (42):** `ferrux-acpi`, `ferrux-block`, `ferrux-bpf`, `ferrux-btrfs`, `ferrux-bus`, `ferrux-csprng`, `ferrux-debugfs`, `ferrux-diag`, `ferrux-dma`, `ferrux-drivers-virtio`, `ferrux-ds`, `ferrux-eventfd`, `ferrux-ext2`, `ferrux-ext4`, `ferrux-fat`, `ferrux-firmware`, `ferrux-fs-extras`, `ferrux-hal-aarch64`, `ferrux-hal-rv64gc`, `ferrux-hal-tcb`, `ferrux-hal-x86-64`, `ferrux-io-uring`, `ferrux-isolation`, `ferrux-kernel` (orchestrator), `ferrux-lsm`, `ferrux-media-input`, `ferrux-mount`, `ferrux-netlink`, `ferrux-overlayfs`, `ferrux-pci`, `ferrux-pseudofs`, `ferrux-rcu`, `ferrux-security`, `ferrux-sim` (binary), `ferrux-soc`, `ferrux-sysv-ipc`, `ferrux-tcpip`, `ferrux-trace`, `ferrux-traits`, `ferrux-tty`, `ferrux-uart`, `ferrux-workqueue`

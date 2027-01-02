@@ -8,8 +8,12 @@ use ferrux_epoll::{EpollInstance, EpollTable};
 pub use ferrux_futex::FutexKey;
 use ferrux_futex::FutexTable;
 use ferrux_ipc::{Pipe, PipeArena};
+pub mod blk;
 pub mod process;
 
+pub use blk::{
+    KERNEL_BLK_SECTOR_BYTES, KERNEL_BLK_SECTORS, KERNEL_BLK_STAGING_SLOTS, KernelBlockSubsystem,
+};
 pub use process::{
     ArgString, CLONE_CHILD_CLEARTID, CLONE_CHILD_SETTID, CLONE_FILES, CLONE_FS, CLONE_PARENT,
     CLONE_SETTLS, CLONE_SIGHAND, CLONE_THREAD, CLONE_VM, CloneFlags, DEFAULT_PIE_LOAD_BIAS,
@@ -68,6 +72,7 @@ pub struct DeterministicKernel {
     pub epoll: EpollTable,
     pub procs: ProcTable,
     pub proc_states: ProcessStateTable,
+    pub blk: KernelBlockSubsystem,
     pub(crate) pending_effects: EffectBatch,
 }
 
@@ -87,6 +92,7 @@ impl DeterministicKernel {
             epoll: EpollTable::new(),
             procs: ProcTable::new(),
             proc_states: ProcessStateTable::new(),
+            blk: KernelBlockSubsystem::new(),
             pending_effects: EffectBatch::new(),
         }
     }
@@ -795,6 +801,7 @@ impl DeterministicKernel {
         self.epoll.verify_invariants()?;
         self.procs.verify_invariants()?;
         self.proc_states.verify_invariants()?;
+        self.blk.verify_invariants()?;
         Ok(())
     }
 
@@ -814,6 +821,7 @@ impl DeterministicKernel {
         self.epoll.hash_state(&mut hasher);
         hasher.write_u64(self.procs.hash_state());
         self.proc_states.hash_state(&mut hasher);
+        self.blk.hash_into(&mut hasher);
         hasher.finish()
     }
 }
