@@ -11,8 +11,8 @@
 
 - **Tracked Core Linux Entries:** 59
   - **Completed:** 10
-  - **Partial:** 48 *(`block/blk-core.c`/`block/blk-mq.c` moved from Not Started to Partial; 9 new real subsystem entries added for RCU/lockdep, trace, workqueue/kthread, LSM, overlayfs, debugfs, btrfs, FAT32/VFAT, and ext4/JBD2)*
-  - **Not Started:** 1 *(`arch/x86/kernel/setup.c`)*
+  - **Partial:** 49 *(`arch/x86/kernel/setup.c` moved from Not Started to Partial)*
+  - **Not Started:** 0
 - **Repository Inventory at `7882f412`:**
   - **Root `src/`:** 162 files (158 `.rs` files; 137 excluding `_tests.rs`, `_kunit_data.rs`, and `_tables.rs`)
   - **`crates/` directories:** 56 crates total (0 `ferrux-procnet*` crates)
@@ -128,7 +128,7 @@ The following pre-#238 exported `.patch` artifacts were not present on disk in t
 | `arch/x86/kernel/cpu/common.c` (GDT/TSS) | `crates/ferrux-hal-x86-64` (unwired) | Partial | Crate exists; Ring-0 descriptor table load backend pending. |
 | `arch/x86/mm/init_64.c` (paging, CR3) | `crates/ferrux-hal-x86-64` (unwired) | Partial | Page-table descriptors exist; live CR3/TLB flush backend pending. |
 | `arch/x86/kernel/traps.c`, `arch/x86/kernel/idt.c` | `src/hal_tcb.rs`, `crates/ferrux-hal-tcb`, `crates/ferrux-hal-x86-64` | Partial | `UserContext`, `HardwareSubstrate`, `HardwareEffect` defined; HAL crates not wired into `ferrux-kernel`. |
-| `arch/x86/kernel/setup.c` (boot / firmware handoff) | *(none)* | Not Started | No `setup_arch` / E820 boot handoff or runnable x86_64 kernel binary yet. |
+| `arch/x86/kernel/setup.c` (boot / firmware handoff) | `crates/ferrux-hal-x86-64/src/setup.rs` | Partial | Added `setup_arch`, `BootParams`, `E820Table` overlap sanitizer & coalescer, low-1-MiB/kernel/initrd reservations, `max_pfn`, `find_usable_region`, invariants, and FNV-1a hash. No bare-metal stub or QEMU boot harness yet. |
 
 ### 3. `init/` & `kernel/` — Process Lifecycle, Scheduling, Futex, Signals, RCU, Trace & Workqueues
 
