@@ -86,13 +86,43 @@ fn avc_eviction_and_policy_reload_invalidation() {
     }
 
     let read = PermMask::new(PERM_READ);
-    assert_eq!(lsm.check_access(Pid(1), &subj, &obj_a, ObjectClass::File, read, LogicalTick(1)), Ok(()));
-    assert_eq!(lsm.check_access(Pid(1), &subj, &obj_b, ObjectClass::File, read, LogicalTick(2)), Ok(()));
+    assert_eq!(
+        lsm.check_access(
+            Pid(1),
+            &subj,
+            &obj_a,
+            ObjectClass::File,
+            read,
+            LogicalTick(1)
+        ),
+        Ok(())
+    );
+    assert_eq!(
+        lsm.check_access(
+            Pid(1),
+            &subj,
+            &obj_b,
+            ObjectClass::File,
+            read,
+            LogicalTick(2)
+        ),
+        Ok(())
+    );
     assert_eq!(lsm.avc_len(), 2);
     assert_eq!(lsm.avc_stats().evictions, 0);
 
     // Third distinct entry evicts oldest slot deterministically.
-    assert_eq!(lsm.check_access(Pid(1), &subj, &obj_c, ObjectClass::File, read, LogicalTick(3)), Ok(()));
+    assert_eq!(
+        lsm.check_access(
+            Pid(1),
+            &subj,
+            &obj_c,
+            ObjectClass::File,
+            read,
+            LogicalTick(3)
+        ),
+        Ok(())
+    );
     assert_eq!(lsm.avc_len(), 2);
     assert_eq!(lsm.avc_stats().evictions, 1);
 
@@ -134,7 +164,14 @@ fn partial_permission_denial_and_exec_type_transition() {
     let sshd_bin = ctx(b"system_u", b"object_r", b"sshd_exec_t");
 
     assert_eq!(
-        lsm.check_access(Pid(1), &init, &conf, ObjectClass::File, PermMask::new(PERM_READ), LogicalTick(5)),
+        lsm.check_access(
+            Pid(1),
+            &init,
+            &conf,
+            ObjectClass::File,
+            PermMask::new(PERM_READ),
+            LogicalTick(5)
+        ),
         Ok(())
     );
     assert_eq!(
@@ -151,7 +188,8 @@ fn partial_permission_denial_and_exec_type_transition() {
     let transitioned = lsm.compute_exec_transition(&init, &sshd_bin, ObjectClass::Process);
     assert_eq!(transitioned.sec_type, lbl(b"sshd_t"));
     assert_eq!(
-        lsm.compute_exec_transition(&init, &conf, ObjectClass::Process).sec_type,
+        lsm.compute_exec_transition(&init, &conf, ObjectClass::Process)
+            .sec_type,
         lbl(b"init_t")
     );
     let _ = PERM_EXECUTE;

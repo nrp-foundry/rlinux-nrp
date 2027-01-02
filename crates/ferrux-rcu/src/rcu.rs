@@ -68,7 +68,10 @@ impl RcuDomain {
         let mut i = 0;
         while i < MAX_CPUS {
             if i < online_cpus {
-                cpus[i].online = true;
+                #[allow(clippy::indexing_slicing)]
+                {
+                    cpus[i].online = true;
+                }
             }
             i = i.saturating_add(1);
         }
@@ -146,7 +149,10 @@ impl RcuDomain {
         if !state.online {
             return Err(Errno::Enodev);
         }
-        state.read_lock_depth = state.read_lock_depth.checked_add(1).ok_or(Errno::Eoverflow)?;
+        state.read_lock_depth = state
+            .read_lock_depth
+            .checked_add(1)
+            .ok_or(Errno::Eoverflow)?;
         Ok(state.read_lock_depth)
     }
 

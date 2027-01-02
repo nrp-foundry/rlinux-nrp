@@ -20,17 +20,35 @@ fn queue_limits_and_bio_validation() {
     };
 
     // Out-of-range CPU rejected
-    assert_eq!(q.submit_bio(Bio::new(1, ReqOp::Read, 0, 1, 2)), Err(Errno::Einval));
+    assert_eq!(
+        q.submit_bio(Bio::new(1, ReqOp::Read, 0, 1, 2)),
+        Err(Errno::Einval)
+    );
     // Zero-sector read rejected
-    assert_eq!(q.submit_bio(Bio::new(2, ReqOp::Read, 0, 0, 0)), Err(Errno::Einval));
+    assert_eq!(
+        q.submit_bio(Bio::new(2, ReqOp::Read, 0, 0, 0)),
+        Err(Errno::Einval)
+    );
     // Exceeds max_sectors_per_req
-    assert_eq!(q.submit_bio(Bio::new(3, ReqOp::Write, 0, 65, 0)), Err(Errno::Einval));
+    assert_eq!(
+        q.submit_bio(Bio::new(3, ReqOp::Write, 0, 65, 0)),
+        Err(Errno::Einval)
+    );
     // Exceeds device capacity
-    assert_eq!(q.submit_bio(Bio::new(4, ReqOp::Read, 1020, 8, 0)), Err(Errno::Erange));
+    assert_eq!(
+        q.submit_bio(Bio::new(4, ReqOp::Read, 1020, 8, 0)),
+        Err(Errno::Erange)
+    );
     // Overflow sector + nr_sectors
-    assert_eq!(q.submit_bio(Bio::new(5, ReqOp::Read, u64::MAX, 2, 0)), Err(Errno::Eoverflow));
+    assert_eq!(
+        q.submit_bio(Bio::new(5, ReqOp::Read, u64::MAX, 2, 0)),
+        Err(Errno::Eoverflow)
+    );
     // Flush must carry 0 sectors
-    assert_eq!(q.submit_bio(Bio::new(6, ReqOp::Flush, 0, 1, 0)), Err(Errno::Einval));
+    assert_eq!(
+        q.submit_bio(Bio::new(6, ReqOp::Flush, 0, 1, 0)),
+        Err(Errno::Einval)
+    );
     assert!(q.verify_invariants());
 }
 
@@ -48,7 +66,9 @@ fn tag_depth_limits_and_fifo_completion() {
 
     let d1 = q.dispatch_next(0);
     let d2 = q.dispatch_next(0);
-    assert!(matches!(d1, Ok(Some(r)) if r.id == 10 && r.tag == RequestTag(0) && r.state == RequestState::Dispatched));
+    assert!(
+        matches!(d1, Ok(Some(r)) if r.id == 10 && r.tag == RequestTag(0) && r.state == RequestState::Dispatched)
+    );
     assert!(matches!(d2, Ok(Some(r)) if r.id == 11 && r.tag == RequestTag(1)));
     assert_eq!(q.dispatch_next(0), Err(Errno::Eagain));
     assert_eq!(q.in_flight_count(), 2);
@@ -133,7 +153,10 @@ fn freeze_unfreeze_and_deterministic_state_hash() {
     assert_eq!(q1.hash_state(), q2.hash_state());
     q1.freeze();
     assert!(q1.is_frozen());
-    assert_eq!(q1.submit_bio(Bio::new(1, ReqOp::Read, 0, 1, 0)), Err(Errno::Eagain));
+    assert_eq!(
+        q1.submit_bio(Bio::new(1, ReqOp::Read, 0, 1, 0)),
+        Err(Errno::Eagain)
+    );
     assert_ne!(q1.hash_state(), q2.hash_state());
     q1.unfreeze();
     assert_eq!(q1.submit_bio(Bio::new(1, ReqOp::Read, 0, 1, 0)), Ok(1));

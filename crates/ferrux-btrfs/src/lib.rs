@@ -226,7 +226,11 @@ impl BtrfsFs {
         let next_gen = self.generation.saturating_add(1);
         let snap_id = self.alloc_subvol_slot(src_root, Some(src), next_gen, readonly)?;
         for item in items.iter().take(count) {
-            if let Some(ext) = self.extents.get_mut(item.extent_id.0).and_then(Option::as_mut) {
+            if let Some(ext) = self
+                .extents
+                .get_mut(item.extent_id.0)
+                .and_then(Option::as_mut)
+            {
                 ext.ref_count = ext.ref_count.saturating_add(1);
             }
         }

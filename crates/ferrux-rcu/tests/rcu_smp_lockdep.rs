@@ -131,7 +131,10 @@ fn lockdep_detects_direct_and_transitive_abba_cycles() -> Result<(), Errno> {
     assert_eq!(ld.held_depth(0), 3);
 
     // Recursive acquire rejected.
-    assert_eq!(ld.acquire(0, b), Err(LockdepError::RecursiveLock { class: b }));
+    assert_eq!(
+        ld.acquire(0, b),
+        Err(LockdepError::RecursiveLock { class: b })
+    );
     // Non-LIFO release rejected.
     assert_eq!(
         ld.release(0, b),

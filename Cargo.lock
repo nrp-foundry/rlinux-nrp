@@ -21,6 +21,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferrux-blk"
+version = "0.1.0"
+dependencies = [
+ "ferrux-types",
+]
+
+[[package]]
 name = "ferrux-block"
 version = "0.1.0"
 dependencies = [
@@ -29,6 +36,13 @@ dependencies = [
 
 [[package]]
 name = "ferrux-bpf"
+version = "0.1.0"
+dependencies = [
+ "ferrux-types",
+]
+
+[[package]]
+name = "ferrux-btrfs"
 version = "0.1.0"
 dependencies = [
  "ferrux-types",
@@ -47,6 +61,13 @@ version = "0.1.0"
 dependencies = [
  "ferrux",
  "ferrux-traits",
+ "ferrux-types",
+]
+
+[[package]]
+name = "ferrux-debugfs"
+version = "0.1.0"
+dependencies = [
  "ferrux-types",
 ]
 
@@ -109,6 +130,20 @@ dependencies = [
  "ferrux-traits",
  "ferrux-types",
  "ferrux-vfs",
+]
+
+[[package]]
+name = "ferrux-ext4"
+version = "0.1.0"
+dependencies = [
+ "ferrux-types",
+]
+
+[[package]]
+name = "ferrux-fat"
+version = "0.1.0"
+dependencies = [
+ "ferrux-types",
 ]
 
 [[package]]
@@ -209,6 +244,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferrux-lsm"
+version = "0.1.0"
+dependencies = [
+ "ferrux-types",
+]
+
+[[package]]
 name = "ferrux-media-input"
 version = "0.1.0"
 dependencies = [
@@ -249,6 +291,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferrux-overlayfs"
+version = "0.1.0"
+dependencies = [
+ "ferrux-types",
+]
+
+[[package]]
 name = "ferrux-pci"
 version = "0.1.0"
 dependencies = [
@@ -270,6 +319,13 @@ dependencies = [
  "ferrux-traits",
  "ferrux-types",
  "ferrux-vfs",
+]
+
+[[package]]
+name = "ferrux-rcu"
+version = "0.1.0"
+dependencies = [
+ "ferrux-types",
 ]
 
 [[package]]
@@ -335,6 +391,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferrux-trace"
+version = "0.1.0"
+dependencies = [
+ "ferrux-types",
+]
+
+[[package]]
 name = "ferrux-traits"
 version = "0.1.0"
 dependencies = [
@@ -367,5 +430,12 @@ version = "0.1.0"
 dependencies = [
  "ferrux-abi",
  "ferrux-ipc",
+ "ferrux-types",
+]
+
+[[package]]
+name = "ferrux-workqueue"
+version = "0.1.0"
+dependencies = [
  "ferrux-types",
 ]

@@ -124,7 +124,14 @@ fn copy_blob(src: &[u8]) -> Result<([u8; MAX_BLOB_LEN], usize), Errno> {
     Ok((buf, src.len()))
 }
 
-fn check_dac(mode: u16, owner_uid: Uid, owner_gid: Gid, uid: Uid, gid: Gid, write: bool) -> Result<(), Errno> {
+fn check_dac(
+    mode: u16,
+    owner_uid: Uid,
+    owner_gid: Gid,
+    uid: Uid,
+    gid: Gid,
+    write: bool,
+) -> Result<(), Errno> {
     if uid.0 == 0 {
         return Ok(());
     }
@@ -340,7 +347,14 @@ impl<const MAX_NODES: usize> Debugfs<MAX_NODES> {
         initial: &[u8],
     ) -> Result<DebugfsId, Errno> {
         let (data, len) = copy_blob(initial)?;
-        self.insert_node(parent, name, mode, uid, gid, DebugfsKind::Blob { data, len })
+        self.insert_node(
+            parent,
+            name,
+            mode,
+            uid,
+            gid,
+            DebugfsKind::Blob { data, len },
+        )
     }
 
     /// Creates a symbolic link under `parent`.
@@ -378,7 +392,11 @@ impl<const MAX_NODES: usize> Debugfs<MAX_NODES> {
     pub fn read_u32(&self, id: DebugfsId, uid: Uid, gid: Gid) -> Result<u32, Errno> {
         self.enforce_lockdown(false)?;
         let idx = self.find_index(id).ok_or(Errno::Enoent)?;
-        let node = self.nodes.get(idx).and_then(Option::as_ref).ok_or(Errno::Enoent)?;
+        let node = self
+            .nodes
+            .get(idx)
+            .and_then(Option::as_ref)
+            .ok_or(Errno::Enoent)?;
         check_dac(node.mode, node.uid, node.gid, uid, gid, false)?;
         match node.kind {
             DebugfsKind::U32(v) => Ok(v),
@@ -387,10 +405,20 @@ impl<const MAX_NODES: usize> Debugfs<MAX_NODES> {
     }
 
     /// Writes a `u32` entry, enforcing `LOCKDOWN_DEBUGFS` and DAC mode bits.
-    pub fn write_u32(&mut self, id: DebugfsId, uid: Uid, gid: Gid, value: u32) -> Result<(), Errno> {
+    pub fn write_u32(
+        &mut self,
+        id: DebugfsId,
+        uid: Uid,
+        gid: Gid,
+        value: u32,
+    ) -> Result<(), Errno> {
         self.enforce_lockdown(true)?;
         let idx = self.find_index(id).ok_or(Errno::Enoent)?;
-        let node = self.nodes.get_mut(idx).and_then(Option::as_mut).ok_or(Errno::Enoent)?;
+        let node = self
+            .nodes
+            .get_mut(idx)
+            .and_then(Option::as_mut)
+            .ok_or(Errno::Enoent)?;
         check_dac(node.mode, node.uid, node.gid, uid, gid, true)?;
         match &mut node.kind {
             DebugfsKind::U32(v) => {
@@ -405,7 +433,11 @@ impl<const MAX_NODES: usize> Debugfs<MAX_NODES> {
     pub fn read_u64(&self, id: DebugfsId, uid: Uid, gid: Gid) -> Result<u64, Errno> {
         self.enforce_lockdown(false)?;
         let idx = self.find_index(id).ok_or(Errno::Enoent)?;
-        let node = self.nodes.get(idx).and_then(Option::as_ref).ok_or(Errno::Enoent)?;
+        let node = self
+            .nodes
+            .get(idx)
+            .and_then(Option::as_ref)
+            .ok_or(Errno::Enoent)?;
         check_dac(node.mode, node.uid, node.gid, uid, gid, false)?;
         match node.kind {
             DebugfsKind::U64(v) => Ok(v),
@@ -414,10 +446,20 @@ impl<const MAX_NODES: usize> Debugfs<MAX_NODES> {
     }
 
     /// Writes a `u64` entry, enforcing `LOCKDOWN_DEBUGFS` and DAC mode bits.
-    pub fn write_u64(&mut self, id: DebugfsId, uid: Uid, gid: Gid, value: u64) -> Result<(), Errno> {
+    pub fn write_u64(
+        &mut self,
+        id: DebugfsId,
+        uid: Uid,
+        gid: Gid,
+        value: u64,
+    ) -> Result<(), Errno> {
         self.enforce_lockdown(true)?;
         let idx = self.find_index(id).ok_or(Errno::Enoent)?;
-        let node = self.nodes.get_mut(idx).and_then(Option::as_mut).ok_or(Errno::Enoent)?;
+        let node = self
+            .nodes
+            .get_mut(idx)
+            .and_then(Option::as_mut)
+            .ok_or(Errno::Enoent)?;
         check_dac(node.mode, node.uid, node.gid, uid, gid, true)?;
         match &mut node.kind {
             DebugfsKind::U64(v) => {
@@ -432,7 +474,11 @@ impl<const MAX_NODES: usize> Debugfs<MAX_NODES> {
     pub fn read_bool(&self, id: DebugfsId, uid: Uid, gid: Gid) -> Result<bool, Errno> {
         self.enforce_lockdown(false)?;
         let idx = self.find_index(id).ok_or(Errno::Enoent)?;
-        let node = self.nodes.get(idx).and_then(Option::as_ref).ok_or(Errno::Enoent)?;
+        let node = self
+            .nodes
+            .get(idx)
+            .and_then(Option::as_ref)
+            .ok_or(Errno::Enoent)?;
         check_dac(node.mode, node.uid, node.gid, uid, gid, false)?;
         match node.kind {
             DebugfsKind::Bool(v) => Ok(v),
@@ -441,10 +487,20 @@ impl<const MAX_NODES: usize> Debugfs<MAX_NODES> {
     }
 
     /// Writes a `bool` entry, enforcing `LOCKDOWN_DEBUGFS` and DAC mode bits.
-    pub fn write_bool(&mut self, id: DebugfsId, uid: Uid, gid: Gid, value: bool) -> Result<(), Errno> {
+    pub fn write_bool(
+        &mut self,
+        id: DebugfsId,
+        uid: Uid,
+        gid: Gid,
+        value: bool,
+    ) -> Result<(), Errno> {
         self.enforce_lockdown(true)?;
         let idx = self.find_index(id).ok_or(Errno::Enoent)?;
-        let node = self.nodes.get_mut(idx).and_then(Option::as_mut).ok_or(Errno::Enoent)?;
+        let node = self
+            .nodes
+            .get_mut(idx)
+            .and_then(Option::as_mut)
+            .ok_or(Errno::Enoent)?;
         check_dac(node.mode, node.uid, node.gid, uid, gid, true)?;
         match &mut node.kind {
             DebugfsKind::Bool(v) => {
@@ -459,7 +515,11 @@ impl<const MAX_NODES: usize> Debugfs<MAX_NODES> {
     pub fn read_blob(&self, id: DebugfsId, uid: Uid, gid: Gid) -> Result<&[u8], Errno> {
         self.enforce_lockdown(false)?;
         let idx = self.find_index(id).ok_or(Errno::Enoent)?;
-        let node = self.nodes.get(idx).and_then(Option::as_ref).ok_or(Errno::Enoent)?;
+        let node = self
+            .nodes
+            .get(idx)
+            .and_then(Option::as_ref)
+            .ok_or(Errno::Enoent)?;
         check_dac(node.mode, node.uid, node.gid, uid, gid, false)?;
         match &node.kind {
             DebugfsKind::Blob { data, len } => data.get(..*len).ok_or(Errno::Einval),
@@ -468,14 +528,27 @@ impl<const MAX_NODES: usize> Debugfs<MAX_NODES> {
     }
 
     /// Replaces the contents of a blob entry, enforcing `LOCKDOWN_DEBUGFS` and DAC mode bits.
-    pub fn write_blob(&mut self, id: DebugfsId, uid: Uid, gid: Gid, src: &[u8]) -> Result<(), Errno> {
+    pub fn write_blob(
+        &mut self,
+        id: DebugfsId,
+        uid: Uid,
+        gid: Gid,
+        src: &[u8],
+    ) -> Result<(), Errno> {
         self.enforce_lockdown(true)?;
         let idx = self.find_index(id).ok_or(Errno::Enoent)?;
-        let node = self.nodes.get_mut(idx).and_then(Option::as_mut).ok_or(Errno::Enoent)?;
+        let node = self
+            .nodes
+            .get_mut(idx)
+            .and_then(Option::as_mut)
+            .ok_or(Errno::Enoent)?;
         check_dac(node.mode, node.uid, node.gid, uid, gid, true)?;
         let (data, len) = copy_blob(src)?;
         match &mut node.kind {
-            DebugfsKind::Blob { data: dst, len: dst_len } => {
+            DebugfsKind::Blob {
+                data: dst,
+                len: dst_len,
+            } => {
                 *dst = data;
                 *dst_len = len;
                 Ok(())
@@ -487,7 +560,11 @@ impl<const MAX_NODES: usize> Debugfs<MAX_NODES> {
     /// Reads a symlink target path.
     pub fn read_symlink(&self, id: DebugfsId) -> Result<&[u8], Errno> {
         let idx = self.find_index(id).ok_or(Errno::Enoent)?;
-        let node = self.nodes.get(idx).and_then(Option::as_ref).ok_or(Errno::Enoent)?;
+        let node = self
+            .nodes
+            .get(idx)
+            .and_then(Option::as_ref)
+            .ok_or(Errno::Enoent)?;
         match &node.kind {
             DebugfsKind::Symlink { target, len } => target.get(..*len).ok_or(Errno::Einval),
             _ => Err(Errno::Einval),
@@ -579,7 +656,7 @@ impl<const MAX_NODES: usize> Debugfs<MAX_NODES> {
             match node.kind {
                 DebugfsKind::Blob { len, .. } if len > MAX_BLOB_LEN => return Err(Errno::Einval),
                 DebugfsKind::Symlink { len, .. } if len == 0 || len > MAX_NAME_LEN => {
-                    return Err(Errno::Einval)
+                    return Err(Errno::Einval);
                 }
                 _ => {}
             }
